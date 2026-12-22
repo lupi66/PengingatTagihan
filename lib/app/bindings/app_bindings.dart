@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import '../../controllers/add_bill_controller.dart';
 import '../../controllers/bills_controller.dart';
 import '../../controllers/detail_tagihan_controller.dart';
+import '../../controllers/edit_akun_controller.dart';
 import '../../controllers/home_controller.dart';
 import '../../controllers/laporan_controller.dart';
 import '../../controllers/login_controller.dart';
@@ -48,6 +49,11 @@ class LaporanBinding extends Bindings {
 class ProfileBinding extends Bindings {
   @override
   void dependencies() => Get.lazyPut(ProfileController.new);
+}
+
+class EditAkunBinding extends Bindings {
+  @override
+  void dependencies() => Get.lazyPut(EditAkunController.new);
 }
 
 class DetailTagihanBinding extends Bindings {

@@ -21,6 +21,7 @@ class AppRoutes {
   static const addBill = '/add-bill'; // arguments: String? (id → mode ubah)
   static const notifications = '/notifications';
   static const history = '/history';
+  static const editProfile = '/edit-profile';
 
   /// Buka halaman di atas halaman saat ini (bisa kembali).
   static Future<dynamic>? open(String route, {Object? arguments}) =>

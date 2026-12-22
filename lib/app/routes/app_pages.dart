@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 
 import '../../views/daftar_tagihan.dart';
 import '../../views/detail_tagihan.dart';
+import '../../views/edit_akun.dart';
 import '../../views/home.dart';
 import '../../views/laporan_bulanan.dart';
 import '../../views/login.dart';
@@ -99,6 +100,12 @@ class AppPages {
       name: AppRoutes.history,
       page: () => const RiwayatPembayaranPage(),
       binding: RiwayatBinding(),
+      middlewares: _auth,
+    ),
+    GetPage(
+      name: AppRoutes.editProfile,
+      page: () => const EditAkunPage(),
+      binding: EditAkunBinding(),
       middlewares: _auth,
     ),
   ];

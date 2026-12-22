@@ -18,12 +18,16 @@ class InitialBinding {
       local: SqliteBillSource(),
       remote: FirestoreBillSource(),
     ));
-    final auth = Get.put(AuthService());
+    final auth = Get.put(AuthService(settings: settings));
 
     notif.bind(repo, settings);
 
     // Saat status login berubah: mulai/berhenti sinkron data tagihan.
+    String? activeUid;
     Future<void> onUser(String? uid) async {
+      // Data akun (mis. nama) bisa berubah tanpa berganti pengguna.
+      if (uid != null && uid == activeUid) return;
+      activeUid = uid;
       if (uid == null) {
         await repo.stop();
         await notif.cancelAll();
@@ -33,6 +37,10 @@ class InitialBinding {
       }
     }
 
+    // Server terjangkau lagi: kirim perubahan nama yang dibuat saat offline.
+    ever(repo.connected, (bool online) {
+      if (online) auth.syncProfile();
+    });
     ever(auth.user, (u) => onUser(u?.uid));
     await onUser(auth.user.value?.uid);
   }
