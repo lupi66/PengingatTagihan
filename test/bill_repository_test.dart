@@ -49,38 +49,104 @@ void main() {
     setUp(() {
       local = FakeLocal();
       remote = FakeRemote();
-      repo = BillRepository(local: local, remote: remote);
+      repo = BillRepository(
+          local: local, remote: remote, offlineDelay: Duration.zero);
     });
 
-    test('memuat cache SQLite dulu, lalu data server menimpa', () async {
-      await local.upsert(bill('lama'));
+    Future<void> settle() => Future<void>.delayed(const Duration(milliseconds: 5));
+
+    /// Aplikasi ditutup lalu dibuka lagi dengan SQLite yang sama.
+    Future<void> reopen() async {
+      await repo.stop();
+      remote = FakeRemote();
+      repo = BillRepository(
+          local: local, remote: remote, offlineDelay: Duration.zero);
+      await repo.start('u1');
+      await settle();
+    }
+
+    test('data SQLite langsung siap, lalu diperbarui dari server', () async {
+      local.rows['lama'] = bill('lama');
       await repo.start('u1');
       expect(repo.bills.map((b) => b.id), ['lama']);
-      expect(repo.status.value, LoadStatus.loading);
+      expect(repo.status.value, LoadStatus.ready);
 
       remote.emit([bill('baru')]);
-      await Future<void>.delayed(Duration.zero);
+      await settle();
       expect(repo.bills.map((b) => b.id), ['baru']);
-      expect(repo.status.value, LoadStatus.ready);
+      expect(repo.connected.value, isTrue);
       expect(local.rows.keys, ['baru']);
     });
 
-    test('snapshot cache kosong saat offline tidak menghapus data SQLite',
-        () async {
-      await local.upsert(bill('lama'));
+    test('login pertama menunggu server, pembukaan berikutnya tidak', () async {
       await repo.start('u1');
-      remote.emit([], fromCache: true);
-      await Future<void>.delayed(Duration.zero);
-      expect(repo.bills.length, 1);
-      expect(repo.status.value, LoadStatus.offline);
+      expect(repo.status.value, LoadStatus.loading);
+      remote.emit([]);
+      await settle();
+      expect(repo.status.value, LoadStatus.ready);
+
+      await reopen();
+      expect(repo.status.value, LoadStatus.ready);
     });
 
-    test('galat koneksi tanpa cache → status error', () async {
+    test('offline tidak mengubah data SQLite', () async {
+      local.rows['lama'] = bill('lama');
+      await repo.start('u1');
+      remote.emit([], fromCache: true);
+      await settle();
+      expect(repo.bills.length, 1);
+      expect(repo.status.value, LoadStatus.offline);
+      expect(repo.connected.value, isFalse);
+    });
+
+    test('server gagal → tetap bisa dipakai; error hanya bila SQLite rusak',
+        () async {
       await repo.start('u1');
       remote.controller.addError(Exception('offline'));
-      await Future<void>.delayed(Duration.zero);
+      await settle();
+      expect(repo.status.value, LoadStatus.offline);
+
+      local.broken = true;
+      await repo.stop();
+      await repo.start('u1');
+      remote.controller.addError(Exception('offline'));
+      await settle();
       expect(repo.status.value, LoadStatus.error);
       expect(repo.errorMessage.value, isNotNull);
+    });
+
+    test('perubahan offline bertahan dan dikirim ulang saat dibuka lagi',
+        () async {
+      local.rows['hapus'] = bill('hapus');
+      await repo.start('u1');
+      remote.offline = true;
+      await repo.add(bill('baru'));
+      await repo.delete('hapus');
+      await settle();
+      expect(local.unsent, {'baru'});
+      expect(local.deleted, {'hapus'});
+
+      await reopen();
+      expect(repo.bills.map((b) => b.id), ['baru']);
+      expect(remote.upserts.map((b) => b.id), ['baru']);
+      expect(remote.deletes, ['hapus']);
+      expect(local.unsent, isEmpty);
+      expect(local.deleted, isEmpty);
+    });
+
+    test('data server tidak menimpa perubahan yang belum terkirim', () async {
+      local.rows['a'] = bill('a');
+      local.rows['b'] = bill('b');
+      await repo.start('u1');
+      remote.offline = true;
+      await repo.update(bill('a', amount: 777));
+      await repo.delete('b');
+      remote.emit([bill('a', amount: 1), bill('b'), bill('c')]);
+      await settle();
+      expect(repo.byId('a')!.amount, 777);
+      expect(repo.byId('b'), isNull);
+      expect(repo.byId('c'), isNotNull);
+      expect(local.rows['a']!.amount, 777);
     });
 
     test('tambah, ubah, hapus tersimpan lokal dan dikirim ke server', () async {

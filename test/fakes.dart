@@ -4,26 +4,52 @@ import 'package:uasmobile/models/bill.dart';
 import 'package:uasmobile/models/bill_category.dart';
 import 'package:uasmobile/services/data/bill_data_source.dart';
 
+/// Pengganti SQLite di memori, dengan aturan yang sama.
 class FakeLocal implements LocalBillSource {
   final Map<String, Bill> rows = {};
+  final Set<String> unsent = {};
+  final Set<String> deleted = {};
+  final Set<String> syncedUsers = {};
+  bool broken = false;
 
   @override
-  Future<List<Bill>> load(String userId) async =>
-      rows.values.where((b) => b.userId == userId).toList();
-
-  @override
-  Future<void> replaceAll(String userId, List<Bill> bills) async {
-    rows.removeWhere((_, b) => b.userId == userId);
-    for (final b in bills) {
-      rows[b.id] = b;
-    }
+  Future<LocalBills> load(String userId) async {
+    if (broken) throw Exception('SQLite rusak');
+    return LocalBills(
+      rows.values.where((b) => b.userId == userId).toList(),
+      unsent: {...unsent},
+      deleted: {...deleted},
+      syncedBefore: syncedUsers.contains(userId),
+    );
   }
 
   @override
-  Future<void> upsert(Bill bill) async => rows[bill.id] = bill;
+  Future<void> saveFromServer(String userId, List<Bill> bills) async {
+    rows.removeWhere((id, b) => b.userId == userId && !unsent.contains(id));
+    for (final b in bills) {
+      if (!deleted.contains(b.id)) rows.putIfAbsent(b.id, () => b);
+    }
+    syncedUsers.add(userId);
+  }
 
   @override
-  Future<void> delete(String billId) async => rows.remove(billId);
+  Future<void> upsert(Bill bill) async {
+    rows[bill.id] = bill;
+    unsent.add(bill.id);
+  }
+
+  @override
+  Future<void> delete(String billId) async {
+    rows.remove(billId);
+    unsent.remove(billId);
+    deleted.add(billId);
+  }
+
+  @override
+  Future<void> markSynced(String billId) async {
+    unsent.remove(billId);
+    deleted.remove(billId);
+  }
 }
 
 class FakeRemote implements RemoteBillSource {
@@ -32,6 +58,11 @@ class FakeRemote implements RemoteBillSource {
   final List<Bill> upserts = [];
   final List<String> deletes = [];
 
+  /// Selama offline, pengiriman tidak pernah selesai (seperti Firestore).
+  bool offline = false;
+  Future<void> _reply() =>
+      offline ? Completer<void>().future : Future<void>.value();
+
   void emit(List<Bill> bills, {bool fromCache = false}) =>
       controller.add(RemoteBills(bills, fromCache: fromCache));
 
@@ -39,11 +70,16 @@ class FakeRemote implements RemoteBillSource {
   Stream<RemoteBills> watch(String userId) => controller.stream;
 
   @override
-  Future<void> upsert(Bill bill) async => upserts.add(bill);
+  Future<void> upsert(Bill bill) {
+    upserts.add(bill);
+    return _reply();
+  }
 
   @override
-  Future<void> delete(String userId, String billId) async =>
-      deletes.add(billId);
+  Future<void> delete(String userId, String billId) {
+    deletes.add(billId);
+    return _reply();
+  }
 }
 
 /// Pembuat tagihan contoh untuk tes.
