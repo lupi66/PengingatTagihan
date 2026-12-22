@@ -15,8 +15,8 @@ Tugas Akhir Pemrograman Mobile, tema **Pengingat tagihan dan langganan**.
 | Notifikasi | Notifikasi lokal terjadwal pukul 09:00 pada H-3 dan hari jatuh tempo, hanya untuk tagihan belum lunas yang pengingatnya aktif. Opsi ringkasan harian. |
 | Riwayat | Daftar pembayaran per bulan (6 bulan terakhir). |
 | Laporan bulanan | Pilih bulan & tahun, total terbayar/belum, progres, grafik donat per kategori. |
-| Profil | Data akun, pengaturan pengingat, logout. |
-| Offline | Data tagihan di-cache di SQLite, tetap bisa dibuka tanpa internet. Perubahan saat offline dikirim ke server ketika online lagi. |
+| Profil | Data akun, edit akun (nama, email, kata sandi), pengaturan pengingat, logout. |
+| Offline | SQLite adalah sumber data utama. Setelah login, semua fitur tagihan bisa dipakai tanpa internet; perubahan ditandai "belum terkirim" lalu dikirim ke Firestore di latar belakang ketika online. Internet hanya wajib untuk daftar, masuk, lupa kata sandi, dan ganti email/kata sandi. Font dibawa di dalam APK (`google_fonts/`). |
 
 ## Pemenuhan ketentuan teknis brief
 
@@ -28,7 +28,7 @@ Tugas Akhir Pemrograman Mobile, tema **Pengingat tagihan dan langganan**.
 | Penyimpanan lokal | SQLite via `sqflite` (`lib/services/data/sqlite_bill_source.dart`), preferensi via `shared_preferences` |
 | Autentikasi + sesi bertahan | Firebase Auth (`lib/services/auth_service.dart`), rute awal otomatis ke Home bila sesi masih ada |
 | Fitur perangkat | Notifikasi lokal terjadwal (`lib/services/notification_service.dart`) |
-| ≥ 5 halaman, validasi, loading/kosong/gagal | 12 halaman. Validasi form di controller, `DataStateView` menampilkan loading, galat + coba lagi, dan pita offline |
+| ≥ 5 halaman, validasi, loading/kosong/gagal | 13 halaman. Validasi form di controller, `DataStateView` menampilkan loading, galat + coba lagi, dan pita offline |
 | Pemisahan model/controller/view/service | `lib/models`, `lib/controllers`, `lib/views` (+ `lib/widgets`), `lib/services` |
 
 ## Struktur folder
@@ -52,11 +52,13 @@ test/              tes unit repository, laporan, pengingat, validasi
 firestore.rules    aturan keamanan Firestore
 ```
 
-Alur data: `View → Controller → BillRepository → (SQLite cache + Firestore)`.
-Saat login, cache SQLite dimuat lebih dulu, lalu repository berlangganan ke
-Firestore. Setiap perubahan langsung tersimpan di memori dan SQLite, lalu
-dikirim ke Firestore. `NotificationService` menjadwalkan ulang notifikasi
-setiap kali data tagihan berubah.
+Alur data: `View → Controller → BillRepository → SQLite → (latar belakang) Firestore`.
+Saat aplikasi dibuka, data SQLite langsung tampil. Setiap perubahan disimpan ke
+SQLite dengan tanda "belum terkirim" (kolom `pending`), lalu dikirim ke
+Firestore. Tanda dihapus setelah server menerima; jika belum, dikirim ulang saat
+aplikasi dibuka lagi. Data dari server digabung ke SQLite tanpa menimpa
+perubahan yang belum terkirim. `NotificationService` menjadwalkan ulang
+notifikasi setiap kali data tagihan berubah.
 
 ## Cara menjalankan
 
@@ -98,6 +100,7 @@ flutter build apk --release # APK di build/app/outputs/flutter-apk/app-release.a
 4. Tandai lunas di Detail → Home, Daftar, Riwayat, dan Laporan ikut berubah.
 5. Matikan internet → buka aplikasi → data tetap tampil dengan pita "Offline". Tambah tagihan, nyalakan internet → data tersinkron ke Firestore.
 6. Login dengan akun lain → tagihan akun pertama tidak terlihat.
+7. Profil → Edit akun → ganti nama tanpa internet → nama di Profil dan Home langsung berubah.
 
 ## Sumber & pustaka pihak ketiga
 
