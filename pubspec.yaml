@@ -72,6 +72,11 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  # Font Mulish, Instrument Sans, dan Source Code Pro dibawa di dalam APK
+  # supaya tampilan tidak bergantung pada internet.
+  assets:
+    - google_fonts/
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg

@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import 'app/bindings/initial_binding.dart';
 import 'app/routes/app_pages.dart';
@@ -12,6 +13,8 @@ import 'services/auth_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Font sudah ada di folder google_fonts/, jadi tidak perlu diunduh.
+  GoogleFonts.config.allowRuntimeFetching = false;
   try {
     if (DefaultFirebaseOptions.currentPlatform.apiKey.startsWith('ISI_')) {
       throw StateError('lib/firebase_options.dart masih berisi nilai contoh.');
