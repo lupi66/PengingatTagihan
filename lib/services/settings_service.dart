@@ -1,7 +1,7 @@
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Preferensi pengingat yang disimpan di perangkat.
+/// Preferensi pengingat dan perubahan nama yang disimpan di perangkat.
 class SettingsService extends GetxService {
   static const _kAutoReminder = 'auto_reminder';
   static const _kMorningSummary = 'morning_summary';
@@ -30,4 +30,15 @@ class SettingsService extends GetxService {
     morningSummary.value = v;
     await _prefs.setBool(_kMorningSummary, v);
   }
+
+  static String _kPendingName(String uid) => 'pending_name_$uid';
+
+  /// Nama baru yang belum terkirim ke server (null = tidak ada).
+  String? pendingName(String uid) => _prefs.getString(_kPendingName(uid));
+
+  Future<void> setPendingName(String uid, String name) =>
+      _prefs.setString(_kPendingName(uid), name);
+
+  Future<void> clearPendingName(String uid) =>
+      _prefs.remove(_kPendingName(uid));
 }

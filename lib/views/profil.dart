@@ -25,7 +25,7 @@ class ProfilPage extends GetView<ProfileController> {
       iconBackground: AppColors.errorContainer,
       iconColor: AppColors.onErrorContainer,
       title: 'Keluar dari MoneyMate?',
-      message: 'Anda perlu masuk kembali untuk mengakses catatan tagihan.',
+      message: 'Untuk masuk kembali Anda memerlukan koneksi internet.',
       confirmLabel: 'Ya, keluar',
       confirmBackground: AppColors.error,
       confirmForeground: Colors.white,
@@ -40,7 +40,8 @@ class ProfilPage extends GetView<ProfileController> {
     return Scaffold(
       backgroundColor: AppColors.surface,
       body: SafeArea(
-        child: Center(
+        child: Align(
+          alignment: Alignment.topCenter,
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 448),
             child: GetBuilder<ProfileController>(
@@ -63,6 +64,15 @@ class ProfilPage extends GetView<ProfileController> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           _buildIdentityCard(),
+                          const SizedBox(height: AppSpace.md),
+                          PillButton(
+                            label: 'Edit akun',
+                            icon: Icons.edit_outlined,
+                            background: AppColors.brandCharcoal,
+                            foreground: Colors.white,
+                            onPressed: () =>
+                                AppRoutes.open(AppRoutes.editProfile),
+                          ),
                           const SizedBox(height: AppSpace.xl),
                           _buildReminderSettings(),
                           const SizedBox(height: AppSpace.xl),

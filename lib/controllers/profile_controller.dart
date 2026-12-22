@@ -24,6 +24,7 @@ class ProfileController extends GetxController with BillRepoListener {
   final BillRepository repo;
 
   bool _loggingOut = false;
+  Worker? _userWorker;
 
   AppUser get user =>
       _auth.user.value ?? const AppUser(uid: '-', name: '', email: '');
@@ -37,6 +38,13 @@ class ProfileController extends GetxController with BillRepoListener {
   String get shortUserId {
     final id = user.uid;
     return id.length <= 12 ? id : '${id.substring(0, 12)}…';
+  }
+
+  @override
+  void onInit() {
+    super.onInit();
+    // Nama berubah di halaman Edit akun → tampilan Profil ikut diperbarui.
+    _userWorker = ever(_auth.user, (_) => update());
   }
 
   Future<void> setAutoReminder(bool v) async {
@@ -58,5 +66,11 @@ class ProfileController extends GetxController with BillRepoListener {
       _loggingOut = false;
       update();
     }
+  }
+
+  @override
+  void onClose() {
+    _userWorker?.dispose();
+    super.onClose();
   }
 }
