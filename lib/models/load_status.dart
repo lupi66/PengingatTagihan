@@ -1,4 +1,4 @@
-/// Keadaan pemuatan data dari server.
+/// Keadaan pemuatan data tagihan.
 enum LoadStatus {
   /// Belum ada pengguna yang masuk.
   idle,
@@ -6,12 +6,12 @@ enum LoadStatus {
   /// Sedang mengambil data pertama kali.
   loading,
 
-  /// Data tersinkron dengan server.
+  /// Data siap dipakai (dari SQLite, lalu diperbarui dari server).
   ready,
 
   /// Server tidak bisa dihubungi; data dari cache SQLite (jika ada).
   offline,
 
-  /// Gagal memuat dan tidak ada cache.
+  /// Penyimpanan lokal dan server sama-sama gagal dibaca.
   error,
 }
