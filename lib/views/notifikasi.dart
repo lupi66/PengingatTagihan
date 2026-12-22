@@ -20,7 +20,8 @@ class NotifikasiPage extends GetView<NotifikasiController> {
     return Scaffold(
       backgroundColor: AppColors.surface,
       body: SafeArea(
-        child: Center(
+        child: Align(
+          alignment: Alignment.topCenter,
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 448),
             child: GetBuilder<NotifikasiController>(
