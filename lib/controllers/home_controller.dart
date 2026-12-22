@@ -20,6 +20,7 @@ class HomeController extends GetxController with BillRepoListener {
   final AuthService _auth;
 
   DashFilter _filter = DashFilter.all;
+  Worker? _userWorker;
 
   /// Tagihan yang ditandai lunas SELAMA halaman ini terbuka. Tetap tampil di
   /// daftar "belum dibayar" agar kartunya menampilkan konfirmasi "Lunas".
@@ -61,6 +62,19 @@ class HomeController extends GetxController with BillRepoListener {
   /// jatuh tempo ≤ besok (termasuk terlambat), bukan di tab "Lunas".
   bool showsReminderCard(Bill b) =>
       _filter != DashFilter.paid && b.daysUntilDue <= 1;
+
+  @override
+  void onInit() {
+    super.onInit();
+    // Sapaan memakai nama akun, jadi ikut berubah setelah akun diedit.
+    _userWorker = ever(_auth.user, (_) => update());
+  }
+
+  @override
+  void onClose() {
+    _userWorker?.dispose();
+    super.onClose();
+  }
 
   void setFilter(DashFilter value) {
     if (_filter == value) return;

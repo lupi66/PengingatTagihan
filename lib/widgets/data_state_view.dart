@@ -73,12 +73,12 @@ class OfflineBanner extends StatelessWidget {
           const SizedBox(width: AppSpace.sm),
           Expanded(
             child: Text(
-              'Offline: menampilkan data tersimpan di perangkat. '
-              'Perubahan akan disinkronkan saat online.',
+              'Offline: semua fitur tagihan tetap bisa dipakai. '
+              'Perubahan tersimpan di HP dan dikirim saat online.',
               style: AppText.bodySm(AppColors.onWarningContainer),
             ),
           ),
-          TextButton(onPressed: onRetry, child: const Text('Muat ulang')),
+          TextButton(onPressed: onRetry, child: const Text('Sinkronkan')),
         ],
       ),
     );
