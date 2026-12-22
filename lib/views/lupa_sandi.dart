@@ -48,19 +48,23 @@ class LupaSandiPage extends GetView<LupaSandiController> {
                       builder: (_) => Column(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const AuthTopBar(
-                            backLabel: 'Kembali ke halaman masuk',
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(
-                              vertical: AppSpace.xl,
-                            ),
-                            child: AnimatedSwitcher(
-                              duration: const Duration(milliseconds: 240),
-                              child: controller.sent
-                                  ? _buildSentState()
-                                  : _buildFormState(context),
-                            ),
+                          Column(
+                            children: [
+                              const AuthTopBar(
+                                backLabel: 'Kembali ke halaman masuk',
+                              ),
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: AppSpace.xl,
+                                ),
+                                child: AnimatedSwitcher(
+                                  duration: const Duration(milliseconds: 240),
+                                  child: controller.sent
+                                      ? _buildSentState()
+                                      : _buildFormState(context),
+                                ),
+                              ),
+                            ],
                           ),
                           _buildFooter(),
                         ],

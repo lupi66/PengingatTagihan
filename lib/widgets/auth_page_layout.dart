@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../app/theme/app_colors.dart';
 import '../app/theme/app_dimens.dart';
 
-/// Kerangka halaman Auth/Onboarding: [header] di atas, [body] di tengah,
-/// [footer] di bawah (justify-between), bisa di-scroll di layar kecil.
+/// Kerangka halaman Auth: [header] lalu [body] mulai dari atas, [footer] di
+/// bawah, bisa di-scroll di layar kecil.
 class AuthPageLayout extends StatelessWidget {
   const AuthPageLayout({
     super.key,
@@ -39,11 +39,15 @@ class AuthPageLayout extends StatelessWidget {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        header,
-                        Padding(
-                          padding: EdgeInsets.symmetric(
-                              vertical: bodyVerticalPadding),
-                          child: body,
+                        Column(
+                          children: [
+                            header,
+                            Padding(
+                              padding: EdgeInsets.symmetric(
+                                  vertical: bodyVerticalPadding),
+                              child: body,
+                            ),
+                          ],
                         ),
                         footer,
                       ],
